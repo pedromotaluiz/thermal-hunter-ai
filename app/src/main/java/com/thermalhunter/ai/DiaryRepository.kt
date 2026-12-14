@@ -208,10 +208,6 @@ class DiaryRepository(private val context: Context) {
         }
     }
 
-    /**
-     * Importa pacote_termicas_regional.json gerado pelo Extrator Python (Sombrio / XCBrasil)
-     * e mescla com os gatilhos térmicos já armazenados no S25 Ultra (raio de 450m).
-     */
     @Synchronized
     fun importRegionalPackageJson(rawJson: String): RegionalImportResult {
         val root = JSONObject(rawJson)
@@ -316,10 +312,6 @@ class DiaryRepository(private val context: Context) {
         )
     }
 
-    /**
-     * Analisa um arquivo .IGC (local ou baixado), extrai térmicas e planeio,
-     * mescla com o banco local e registra no Diário de Aprendizado.
-     */
     @Synchronized
     fun importIgcTracklog(igcContent: String, fileName: String): FlightRecord? {
         data class TrackPt(val tSec: Int, val hourUtc: Int, val lat: Double, val lon: Double, val alt: Int)
@@ -331,7 +323,7 @@ class DiaryRepository(private val context: Context) {
         for (rawLine in igcContent.lineSequence()) {
             val line = rawLine.trim()
             if (line.startsWith("HFDTE") && line.length >= 11) {
-                val digits = line.replace(Regex("\D"), "")
+                val digits = line.replace(Regex("[^0-9]"), "")
                 if (digits.length >= 6) {
                     val dd = digits.substring(0, 2)
                     val mm = digits.substring(2, 4)
@@ -413,7 +405,6 @@ class DiaryRepository(private val context: Context) {
             }
         }
 
-        // Janela deslizante de 25s para medir planeio real mesmo em gravação de 1Hz
         var winStart = 0
         for (i in 1 until points.size) {
             val dtWin = points[i].tSec - points[winStart].tSec
@@ -433,7 +424,6 @@ class DiaryRepository(private val context: Context) {
             }
         }
 
-        // Mescla térmicas do IGC no repositório
         val currentSpots = getThermalSpots().toMutableList()
         for (th in extractedSpots) {
             val idx = currentSpots.indexOfFirst {
@@ -480,7 +470,6 @@ class DiaryRepository(private val context: Context) {
         records.add(record)
         saveFlightRecords(records)
 
-        // Se o voo tem vela da mesma classe do piloto e planeio observado válido, refina suavemente a calibração
         val profile = getPilotProfile()
         if (obsGlide != null && record.wingClass.equals(profile.wingClass, ignoreCase = true)) {
             val blended = String.format(Locale.US, "%.1f", profile.calibratedGlide * 0.7 + obsGlide * 0.3).toDouble()
@@ -495,9 +484,6 @@ class DiaryRepository(private val context: Context) {
         return record
     }
 
-    /**
-     * Exporta todo o Diário de Aprendizado em JSON para a pasta Downloads pública do S25 Ultra.
-     */
     @Synchronized
     fun exportDiaryToDownloads(): String {
         val profile = getPilotProfile()

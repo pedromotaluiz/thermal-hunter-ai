@@ -67,7 +67,7 @@
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Row 1: Cadastro / Vela & Modo Blindado (Fixed height so 2 lines never clip!) -->
+        <!-- Row 1: Cadastro / Vela & Modo Blindado -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -86,8 +86,7 @@
                 android:paddingEnd="10dp"
                 android:layout_marginEnd="6dp"
                 android:backgroundTint="#1E2733"
-                android:text="CADASTRO /
-VELA"
+                android:text="CADASTRO /&#10;VELA"
                 android:textColor="#FFFFFF"
                 android:textSize="13sp"
                 android:textStyle="bold"
@@ -106,8 +105,7 @@ VELA"
                 android:paddingEnd="10dp"
                 android:layout_marginStart="6dp"
                 android:backgroundTint="#1E2733"
-                android:text="MODO
-BLINDADO"
+                android:text="MODO&#10;BLINDADO"
                 android:textColor="#FFFFFF"
                 android:textSize="13sp"
                 android:textStyle="bold"
@@ -115,7 +113,7 @@ BLINDADO"
                 android:lineSpacingExtra="2dp" />
         </LinearLayout>
 
-        <!-- Weather & Gemini Briefing Button (Fixed height!) -->
+        <!-- Weather & Gemini Briefing Button -->
         <Button
             android:id="@+id/btnWeatherBriefing"
             android:layout_width="match_parent"
@@ -127,8 +125,7 @@ BLINDADO"
             android:paddingEnd="14dp"
             android:layout_marginBottom="10dp"
             android:backgroundTint="#1E2733"
-            android:text="ATUALIZAR METEOROLOGIA +
-BRIEFING GEMINI"
+            android:text="ATUALIZAR METEOROLOGIA +&#10;BRIEFING GEMINI"
             android:textColor="#FFFFFF"
             android:textSize="13sp"
             android:textStyle="bold"
@@ -207,7 +204,7 @@ BRIEFING GEMINI"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- NEW v1.2: Import Regional Package (.JSON) -->
+        <!-- Import Regional Package (.JSON) -->
         <Button
             android:id="@+id/btnImportRegionalJson"
             android:layout_width="match_parent"
@@ -224,7 +221,7 @@ BRIEFING GEMINI"
             android:textSize="13sp"
             android:textStyle="bold" />
 
-        <!-- Learning Mode: Import .IGC (Supports multiple files!) -->
+        <!-- Learning Mode: Import .IGC -->
         <Button
             android:id="@+id/btnImportIgc"
             android:layout_width="match_parent"
@@ -241,7 +238,7 @@ BRIEFING GEMINI"
             android:textSize="13sp"
             android:textStyle="bold" />
 
-        <!-- NEW v1.2: Export Learning Diary (.JSON to Downloads) -->
+        <!-- Export Learning Diary (.JSON) -->
         <Button
             android:id="@+id/btnExportDiary"
             android:layout_width="match_parent"

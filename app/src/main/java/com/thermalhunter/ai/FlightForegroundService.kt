@@ -13,6 +13,7 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.os.*
+import android.provider.MediaStore
 import androidx.core.app.NotificationCompat
 import java.io.File
 import java.text.SimpleDateFormat
@@ -119,7 +120,6 @@ class FlightForegroundService : Service(), LocationListener, SensorEventListener
     override fun onSensorChanged(event: SensorEvent?) {
         if (event?.sensor?.type == Sensor.TYPE_PRESSURE) {
             val hpa = event.values[0].toDouble()
-            // Fórmula barométrica internacional
             val alt = 44330.0 * (1.0 - (hpa / 1013.25).pow(0.1903))
             val now = System.currentTimeMillis()
             val pAlt = prevAltM
@@ -201,9 +201,7 @@ class FlightForegroundService : Service(), LocationListener, SensorEventListener
         }
 
         if (igcLines.size > 15) {
-            val content = igcLines.joinToString("
-") + "
-"
+            val content = igcLines.joinToString("\n") + "\n"
             val stamp = SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.US).format(Date())
             val fileName = "ThermalHunter_${flightMode}_$stamp.igc"
             try {

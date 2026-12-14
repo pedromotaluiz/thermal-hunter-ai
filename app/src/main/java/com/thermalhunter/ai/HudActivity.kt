@@ -92,16 +92,12 @@ class HudActivity : AppCompatActivity() {
     }
 
     private fun onTelemetryUpdated(lat: Double, lon: Double, altM: Double, varioMs: Double, speedKmh: Double, bearing: Float) {
-        tvAlt.text = String.format(Locale.US, "ALT
-%.0f m", altM)
-        tvVario.text = String.format(Locale.US, "VARIO
-%+.1f m/s", varioMs)
-        tvSpeed.text = String.format(Locale.US, "VEL
-%.0f km/h", speedKmh)
+        tvAlt.text = String.format(Locale.US, "ALT\n%.0f m", altM)
+        tvVario.text = String.format(Locale.US, "VARIO\n%+.1f m/s", varioMs)
+        tvSpeed.text = String.format(Locale.US, "VEL\n%.0f km/h", speedKmh)
 
         val currentHourUtc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).get(Calendar.HOUR_OF_DAY)
 
-        // Seleciona o melhor gatilho térmico próximo compatível com o vento e horário
         val bestSpot = spots
             .map { spot ->
                 val distM = GeoUtils.haversineMeters(lat, lon, spot.lat, spot.lon)
@@ -117,7 +113,6 @@ class HudActivity : AppCompatActivity() {
 
         hudView.updateState(lat, lon, bearing, windFromDeg, spots, bestSpot)
 
-        // Lógica McCready simplificada + alertas de piso
         val urgentLowFloor = altM > 20.0 && altM <= profile.floorAltMeters
         val strongSink = varioMs <= -2.6
 

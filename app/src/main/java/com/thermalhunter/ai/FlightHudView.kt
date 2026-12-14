@@ -73,7 +73,6 @@ class FlightHudView @JvmOverloads constructor(
         val cy = h / 2f
         val maxRadius = min(w, h) * 0.42f
 
-        // Escala automática (2 km padrão, amplia para 5 km ou 15 km se a térmica mais próxima estiver mais longe)
         val nearestDistM = thermalSpots.minOfOrNull {
             GeoUtils.haversineMeters(currentLat, currentLon, it.lat, it.lon)
         } ?: 1500.0
@@ -83,7 +82,6 @@ class FlightHudView @JvmOverloads constructor(
             else -> 15000.0
         }
 
-        // Anéis do radar
         canvas.drawCircle(cx, cy, maxRadius, ringPaint)
         canvas.drawCircle(cx, cy, maxRadius * 0.5f, ringPaint)
         canvas.drawLine(cx - maxRadius, cy, cx + maxRadius, cy, crossPaint)
@@ -92,7 +90,6 @@ class FlightHudView @JvmOverloads constructor(
         val scaleLabel = if (scaleMeters >= 1000.0) "AUTO ${(scaleMeters / 1000).toInt()} km" else "AUTO ${scaleMeters.toInt()} m"
         canvas.drawText(scaleLabel, w - 260f, 195f, textPaint)
 
-        // Plota núcleos térmicos mapeados (Sombrio / XCBrasil / Voos Locais)
         for (spot in thermalSpots) {
             val distM = GeoUtils.haversineMeters(currentLat, currentLon, spot.lat, spot.lon)
             if (distM > scaleMeters * 1.15) continue
@@ -115,13 +112,11 @@ class FlightHudView @JvmOverloads constructor(
             }
         }
 
-        // Seta Vermelha Tática (aponta para o melhor gatilho térmico ativo)
         bestTarget?.let { tgt ->
             val targetBrg = GeoUtils.bearingDegrees(currentLat, currentLon, tgt.lat, tgt.lon).toFloat()
             drawRotatedArrow(canvas, cx, cy, targetBrg, maxRadius * 0.78f, 26f, redArrowPaint)
         }
 
-        // Seta Verde do Piloto (proa GPS atual)
         drawRotatedArrow(canvas, cx, cy, currentBearing, maxRadius * 0.45f, 34f, greenArrowPaint)
     }
 

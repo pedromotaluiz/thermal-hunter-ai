@@ -59,8 +59,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="ALT
--- m"
+                android:text="ALT&#10;-- m"
                 android:textColor="#FFFFFF"
                 android:textSize="16sp"
                 android:textStyle="bold"
@@ -71,8 +70,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="VARIO
-0.0 m/s"
+                android:text="VARIO&#10;0.0 m/s"
                 android:textColor="#00E676"
                 android:textSize="16sp"
                 android:textStyle="bold"
@@ -83,8 +81,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="VEL
-0 km/h"
+                android:text="VEL&#10;0 km/h"
                 android:textColor="#29B6F6"
                 android:textSize="16sp"
                 android:textStyle="bold"

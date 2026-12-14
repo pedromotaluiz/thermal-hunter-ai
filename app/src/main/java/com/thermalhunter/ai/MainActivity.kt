@@ -42,14 +42,12 @@ class MainActivity : AppCompatActivity() {
 
     private val wingClasses = arrayOf("EN-A", "EN-B Low", "EN-B High", "EN-C", "EN-D / CCC")
 
-    // Seletor do pacote_termicas_regional.json (gerado pelo Extrator Python)
     private val pickRegionalJsonLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
         if (uri != null) handleRegionalJsonImport(uri)
     }
 
-    // Seletor múltiplo de arquivos .IGC (permite selecionar 1 ou dezenas de voos de uma vez!)
     private val pickIgcLauncher = registerForActivityResult(
         ActivityResultContracts.OpenMultipleDocuments()
     ) { uris: List<Uri> ->
@@ -115,8 +113,7 @@ class MainActivity : AppCompatActivity() {
 
         tvDiaryFooterTitle.text = "Perfil Calibrado (${p.calibratedGlide}:1) • Diário (${spots.size} gatilhos):"
         val topSpotText = spots.firstOrNull()?.let {
-            "
-Top térmica: ${it.id} (${it.occurrences}x • média +${it.avgClimbMs} m/s • vento ${it.predominantWindDeg.toInt()}°)"
+            "\nTop térmica: ${it.id} (${it.occurrences}x • média +${it.avgClimbMs} m/s • vento ${it.predominantWindDeg.toInt()}°)"
         } ?: ""
         tvDiaryFooterBody.text = "${p.calibrationNote}$topSpotText"
     }
@@ -199,14 +196,10 @@ Top térmica: ${it.id} (${it.occurrences}x • média +${it.avgClimbMs} m/s • 
             AlertDialog.Builder(this)
                 .setTitle("Pacote Regional Importado!")
                 .setMessage(
-                    "Região: ${res.regionName}
-" +
-                    "Voos estudados no pacote: ${res.flightsAnalyzed}
-" +
-                    "Novos gatilhos térmicos adicionados: ${res.spotsAdded}
-" +
-                    "Gatilhos existentes reforçados: ${res.spotsUpdated}
-" +
+                    "Região: ${res.regionName}\n" +
+                    "Voos estudados no pacote: ${res.flightsAnalyzed}\n" +
+                    "Novos gatilhos térmicos adicionados: ${res.spotsAdded}\n" +
+                    "Gatilhos existentes reforçados: ${res.spotsUpdated}\n" +
                     "Total ativo no radar do celular: ${res.totalSpotsNow}"
                 )
                 .setPositiveButton("OK", null)
@@ -214,8 +207,7 @@ Top térmica: ${it.id} (${it.occurrences}x • média +${it.avgClimbMs} m/s • 
         } catch (e: Exception) {
             AlertDialog.Builder(this)
                 .setTitle("Erro ao importar JSON")
-                .setMessage("Verifique se você selecionou o arquivo 'pacote_termicas_regional.json'.
-Detalhe: ${e.message}")
+                .setMessage("Verifique se você selecionou o arquivo 'pacote_termicas_regional.json'.\nDetalhe: ${e.message}")
                 .setPositiveButton("OK", null)
                 .show()
         }
@@ -240,10 +232,8 @@ Detalhe: ${e.message}")
         AlertDialog.Builder(this)
             .setTitle("Modo Aprendizado Concluído")
             .setMessage(
-                "Arquivos .IGC processados: $importedFlights de ${uris.size}
-" +
-                "Térmicas extraídas e incorporadas: $totalThermals
-" +
+                "Arquivos .IGC processados: $importedFlights de ${uris.size}\n" +
+                "Térmicas extraídas e incorporadas: $totalThermals\n" +
                 "Total de gatilhos no banco: ${repo.getThermalSpots().size}"
             )
             .setPositiveButton("OK", null)
@@ -258,16 +248,10 @@ Detalhe: ${e.message}")
             AlertDialog.Builder(this)
                 .setTitle("Diário Exportado com Sucesso!")
                 .setMessage(
-                    "Arquivo salvo em:
-$savedPath
-
-" +
-                    "Conteúdo exportado:
-" +
-                    "• $spotsCount gatilhos térmicos consolidados
-" +
-                    "• $flightsCount registros de voos/pacotes estudados
-" +
+                    "Arquivo salvo em:\n$savedPath\n\n" +
+                    "Conteúdo exportado:\n" +
+                    "• $spotsCount gatilhos térmicos consolidados\n" +
+                    "• $flightsCount registros de voos/pacotes estudados\n" +
                     "• Calibração atual da vela e meteorologia"
                 )
                 .setPositiveButton("OK", null)
@@ -298,7 +282,6 @@ $savedPath
         } catch (_: Exception) {
             null
         }
-        // Usa coordenadas atuais ou padrão Passo de Torres / Sombrio (-29.32, -49.73)
         val lat = loc?.latitude ?: -29.3200
         val lon = loc?.longitude ?: -49.7300
         val profile = repo.getPilotProfile()
@@ -373,9 +356,7 @@ $savedPath
     private fun buildWeatherText(w: WeatherSnapshot): String {
         return String.format(
             Locale.US,
-            "Atualizado %s | Temp: %.1f°C | Orvalho: %.1f°C | Teto Est.: %dm
-Vento: %.0f° a %.0f km/h
-%s",
+            "Atualizado %s | Temp: %.1f°C | Orvalho: %.1f°C | Teto Est.: %dm\nVento: %.0f° a %.0f km/h\n%s",
             w.updatedAt, w.tempC, w.dewPointC, w.cloudBaseEstM, w.windDirDeg, w.windSpeedKmh, w.aiBriefing
         )
     }
