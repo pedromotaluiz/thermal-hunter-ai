@@ -279,7 +279,7 @@ class HudActivity : AppCompatActivity() {
                 if (altM > 30.0 && (reqGlide == null || reqGlide > profile.calibratedGlide * 0.92)) {
                     tvHudGlideStatus.setTextColor(Color.parseColor("#FF5252"))
                     glideWarningAlert = true
-                } else if (altM > 30.0 && reqGlide > profile.calibratedGlide * 0.75) {
+                } else if (altM > 30.0 && reqGlide != null && reqGlide > profile.calibratedGlide * 0.75) {
                     tvHudGlideStatus.setTextColor(Color.parseColor("#FFAB00"))
                 } else {
                     tvHudGlideStatus.setTextColor(Color.parseColor("#00E676"))
