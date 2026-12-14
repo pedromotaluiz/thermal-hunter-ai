@@ -57,3 +57,11 @@ data class RegionalImportResult(
     val spotsUpdated: Int,
     val totalSpotsNow: Int
 )
+
+data class TargetWaypoint(
+    val mode: String,
+    val label: String,
+    val lat: Double,
+    val lon: Double,
+    val updatedAtMillis: Long = System.currentTimeMillis()
+)

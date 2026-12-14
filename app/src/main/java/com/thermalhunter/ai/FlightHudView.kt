@@ -25,7 +25,7 @@ class FlightHudView @JvmOverloads constructor(
     }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#90A4AE")
-        textSize = 34f
+        textSize = 32f
         typeface = Typeface.MONOSPACE
     }
     private val spotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -36,6 +36,16 @@ class FlightHudView @JvmOverloads constructor(
         color = Color.parseColor("#FF1744")
         style = Paint.Style.STROKE
         strokeWidth = 5f
+    }
+    private val goalPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#29B6F6")
+        style = Paint.Style.FILL
+    }
+    private val goalLinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#29B6F6")
+        style = Paint.Style.STROKE
+        strokeWidth = 4f
+        pathEffect = DashPathEffect(floatArrayOf(18f, 12f), 0f)
     }
     private val greenArrowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.parseColor("#00E676")
@@ -52,14 +62,24 @@ class FlightHudView @JvmOverloads constructor(
     var windFromDeg: Double = 135.0
     var thermalSpots: List<ThermalSpot> = emptyList()
     var bestTarget: ThermalSpot? = null
+    var waypoint: TargetWaypoint? = null
 
-    fun updateState(lat: Double, lon: Double, bearing: Float, windDeg: Double, spots: List<ThermalSpot>, target: ThermalSpot?) {
+    fun updateState(
+        lat: Double,
+        lon: Double,
+        bearing: Float,
+        windDeg: Double,
+        spots: List<ThermalSpot>,
+        target: ThermalSpot?,
+        wp: TargetWaypoint?
+    ) {
         currentLat = lat
         currentLon = lon
         currentBearing = bearing
         windFromDeg = windDeg
         thermalSpots = spots
         bestTarget = target
+        waypoint = wp
         invalidate()
     }
 
@@ -71,15 +91,17 @@ class FlightHudView @JvmOverloads constructor(
 
         val cx = w / 2f
         val cy = h / 2f
-        val maxRadius = min(w, h) * 0.42f
+        val maxRadius = min(w, h) * 0.40f
 
-        val nearestDistM = thermalSpots.minOfOrNull {
+        val wpDistM = waypoint?.let {
             GeoUtils.haversineMeters(currentLat, currentLon, it.lat, it.lon)
-        } ?: 1500.0
+        } ?: 2000.0
+
         val scaleMeters = when {
-            nearestDistM <= 2000.0 -> 2000.0
-            nearestDistM <= 6000.0 -> 6000.0
-            else -> 15000.0
+            wpDistM <= 2500.0 -> 3000.0
+            wpDistM <= 6500.0 -> 7500.0
+            wpDistM <= 15000.0 -> 16000.0
+            else -> 35000.0
         }
 
         canvas.drawCircle(cx, cy, maxRadius, ringPaint)
@@ -87,8 +109,24 @@ class FlightHudView @JvmOverloads constructor(
         canvas.drawLine(cx - maxRadius, cy, cx + maxRadius, cy, crossPaint)
         canvas.drawLine(cx, cy - maxRadius, cx, cy + maxRadius, crossPaint)
 
-        val scaleLabel = if (scaleMeters >= 1000.0) "AUTO ${(scaleMeters / 1000).toInt()} km" else "AUTO ${scaleMeters.toInt()} m"
-        canvas.drawText(scaleLabel, w - 260f, 195f, textPaint)
+        val scaleLabel = "AUTO ${(scaleMeters / 1000).toInt()} km"
+        canvas.drawText(scaleLabel, w - 250f, 235f, textPaint)
+
+        waypoint?.let { wp ->
+            val dM = GeoUtils.haversineMeters(currentLat, currentLon, wp.lat, wp.lon)
+            val brg = GeoUtils.bearingDegrees(currentLat, currentLon, wp.lat, wp.lon)
+            val rad = Math.toRadians(brg)
+            val rPx = ((dM / scaleMeters) * maxRadius).toFloat().coerceAtMost(maxRadius)
+            val wx = cx + rPx * sin(rad).toFloat()
+            val wy = cy - rPx * cos(rad).toFloat()
+
+            goalPaint.color = if (wp.mode == "XC") Color.parseColor("#FF4081") else Color.parseColor("#29B6F6")
+            goalLinePaint.color = goalPaint.color
+            canvas.drawLine(cx, cy, wx, wy, goalLinePaint)
+            canvas.drawRect(wx - 14f, wy - 14f, wx + 14f, wy + 14f, goalPaint)
+            val tag = if (wp.mode == "XC") "GOAL" else "POUSO"
+            canvas.drawText(tag, wx + 18f, wy + 10f, textPaint)
+        }
 
         for (spot in thermalSpots) {
             val distM = GeoUtils.haversineMeters(currentLat, currentLon, spot.lat, spot.lon)
@@ -114,10 +152,10 @@ class FlightHudView @JvmOverloads constructor(
 
         bestTarget?.let { tgt ->
             val targetBrg = GeoUtils.bearingDegrees(currentLat, currentLon, tgt.lat, tgt.lon).toFloat()
-            drawRotatedArrow(canvas, cx, cy, targetBrg, maxRadius * 0.78f, 26f, redArrowPaint)
+            drawRotatedArrow(canvas, cx, cy, targetBrg, maxRadius * 0.76f, 24f, redArrowPaint)
         }
 
-        drawRotatedArrow(canvas, cx, cy, currentBearing, maxRadius * 0.45f, 34f, greenArrowPaint)
+        drawRotatedArrow(canvas, cx, cy, currentBearing, maxRadius * 0.44f, 32f, greenArrowPaint)
     }
 
     private fun drawRotatedArrow(canvas: Canvas, cx: Float, cy: Float, angleDeg: Float, length: Float, halfWidth: Float, paint: Paint) {

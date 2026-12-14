@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000">
+
+    <!-- Fullscreen Interactive Google Satellite / Roadmap -->
+    <WebView
+        android:id="@+id/mapWebView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- Top Instruction & Layer Switch Bar -->
+    <LinearLayout
+        android:id="@+id/topMapBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:background="#DD0A0F14"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/tvMapTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="VOO LOCAL • TOQUE NO GOOGLE MAPS PARA MARCAR O POUSO"
+                android:textColor="#00E676"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnToggleMapLayer"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:backgroundTint="#1E2733"
+                android:text="MAPA / SATÉLITE"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvMapSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Pontos laranja = térmicas mapeadas. Toque no local exato do pouso ou goal."
+            android:textColor="#CFD8DC"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- Bottom Target Telemetry, Gemini Briefing & Launch Panel -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true"
+        android:background="#E60A0F14"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <TextView
+            android:id="@+id/tvSelectedPointInfo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Nenhum ponto marcado ainda. Toque no mapa acima!"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            android:id="@+id/tvSelectedGlidePreview"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Distância, rumo e planeio necessário aparecerão aqui."
+            android:textColor="#29B6F6"
+            android:textSize="12sp"
+            android:layout_marginBottom="8dp" />
+
+        <TextView
+            android:id="@+id/tvMapGeminiBriefing"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#141C24"
+            android:padding="8dp"
+            android:text="Toque em 'BRIEFING GEMINI DA ROTA' para analisar vento e térmicas até o ponto."
+            android:textColor="#B0BEC5"
+            android:textSize="12sp"
+            android:maxLines="5"
+            android:layout_marginBottom="8dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="8dp">
+
+            <Button
+                android:id="@+id/btnMapCenterGps"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minHeight="48dp"
+                android:layout_marginEnd="5dp"
+                android:backgroundTint="#1E2733"
+                android:text="MEU GPS"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnMapGeminiRoute"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="2"
+                android:minHeight="48dp"
+                android:layout_marginStart="5dp"
+                android:backgroundTint="#0D47A1"
+                android:text="BRIEFING GEMINI DA ROTA"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnConfirmTargetAndFly"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="54dp"
+            android:backgroundTint="#00E676"
+            android:text="CONFIRMAR PONTO E INICIAR RASTREIO"
+            android:textColor="#000000"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</RelativeLayout>

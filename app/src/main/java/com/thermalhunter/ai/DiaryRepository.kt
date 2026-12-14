@@ -17,6 +17,38 @@ class DiaryRepository(private val context: Context) {
     private val spotsFile = File(context.filesDir, "thermal_spots.json")
     private val flightsFile = File(context.filesDir, "flight_records.json")
     private val weatherFile = File(context.filesDir, "weather_cache.json")
+    private val targetFile = File(context.filesDir, "target_waypoint.json")
+
+    @Synchronized
+    fun saveTargetWaypoint(t: TargetWaypoint) {
+        val o = JSONObject().apply {
+            put("mode", t.mode)
+            put("label", t.label)
+            put("lat", t.lat)
+            put("lon", t.lon)
+            put("updatedAtMillis", t.updatedAtMillis)
+        }
+        targetFile.writeText(o.toString(2), Charsets.UTF_8)
+    }
+
+    @Synchronized
+    fun getTargetWaypoint(expectedMode: String? = null): TargetWaypoint? {
+        if (!targetFile.exists()) return null
+        return try {
+            val o = JSONObject(targetFile.readText(Charsets.UTF_8))
+            val m = o.optString("mode", "LOCAL")
+            if (expectedMode != null && !m.equals(expectedMode, ignoreCase = true)) return null
+            TargetWaypoint(
+                mode = m,
+                label = o.optString("label", if (m == "XC") "Destino XC" else "Pouso Oficial"),
+                lat = o.getDouble("lat"),
+                lon = o.getDouble("lon"),
+                updatedAtMillis = o.optLong("updatedAtMillis", System.currentTimeMillis())
+            )
+        } catch (_: Exception) {
+            null
+        }
+    }
 
     @Synchronized
     fun getPilotProfile(): PilotProfile {
@@ -312,6 +344,10 @@ class DiaryRepository(private val context: Context) {
         )
     }
 
+    /**
+     * Analisa um rastreio .IGC (gravado pelo próprio app ao encerrar o voo ou importado),
+     * extrai térmicas e planeio, atualiza a Base de Conhecimento e registra no Aprendizado.
+     */
     @Synchronized
     fun importIgcTracklog(igcContent: String, fileName: String): FlightRecord? {
         data class TrackPt(val tSec: Int, val hourUtc: Int, val lat: Double, val lon: Double, val alt: Int)
@@ -348,7 +384,8 @@ class DiaryRepository(private val context: Context) {
             }
         }
 
-        if (points.size < 30) return null
+        // Aceita até rastreios curtos de teste (>= 3 pontos GPS) para nunca perder um voo encerrado
+        if (points.size < 3) return null
 
         val extractedSpots = mutableListOf<ThermalSpot>()
         val glideSamples = mutableListOf<Double>()
@@ -398,7 +435,7 @@ class DiaryRepository(private val context: Context) {
                             predominantWindDeg = String.format(Locale.US, "%.1f", windFrom).toDouble(),
                             peakHoursUtc = listOf(sp.hourUtc),
                             lastSeenMillis = System.currentTimeMillis(),
-                            sourceRegion = "IGC: $fileName"
+                            sourceRegion = "Voo Próprio: $fileName"
                         )
                     )
                 }
@@ -445,10 +482,14 @@ class DiaryRepository(private val context: Context) {
         }
         saveThermalSpots(currentSpots.sortedWith(compareByDescending<ThermalSpot> { it.occurrences }.thenByDescending { it.avgClimbMs }))
 
-        val distKm = String.format(
-            Locale.US, "%.2f",
-            GeoUtils.haversineMeters(points.first().lat, points.first().lon, points.last().lat, points.last().lon) / 1000.0
-        ).toDouble()
+        var totalTrackDistM = 0.0
+        for (i in 1 until points.size) {
+            totalTrackDistM += GeoUtils.haversineMeters(
+                points[i - 1].lat, points[i - 1].lon,
+                points[i].lat, points[i].lon
+            )
+        }
+        val distKm = String.format(Locale.US, "%.2f", totalTrackDistM / 1000.0).toDouble()
         val maxAlt = points.maxOf { it.alt }
         val obsGlide = if (glideSamples.isNotEmpty()) {
             String.format(Locale.US, "%.2f", glideSamples.average()).toDouble()
@@ -476,7 +517,7 @@ class DiaryRepository(private val context: Context) {
             savePilotProfile(
                 profile.copy(
                     calibratedGlide = blended,
-                    calibrationNote = "Calibrado por telemetria real (.IGC): planeio ajustado para ${blended}:1."
+                    calibrationNote = "Calibrado pelo seu rastreio (.IGC): planeio ajustado para ${blended}:1."
                 )
             )
         }
@@ -493,7 +534,7 @@ class DiaryRepository(private val context: Context) {
 
         val root = JSONObject().apply {
             put("app", "Thermal Hunter AI")
-            put("version", "1.2")
+            put("version", "1.4")
             put("exported_at_utc", SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
                 timeZone = TimeZone.getTimeZone("UTC")
             }.format(Date()))

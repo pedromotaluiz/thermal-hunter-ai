@@ -25,7 +25,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:layout_marginBottom="14dp"
-            android:text="Copiloto Offline de Voo Livre • Kotlin Nativo v1.2"
+            android:text="Copiloto Offline de Voo Livre • Kotlin Nativo v1.4"
             android:textColor="#90A4AE"
             android:textSize="13sp" />
 
@@ -166,7 +166,7 @@
                 android:checked="true" />
         </LinearLayout>
 
-        <!-- Flight Launch Row -->
+        <!-- Flight Launch Row (Opens Google Map Picker!) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -178,14 +178,14 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:minHeight="62dp"
-                android:paddingTop="14dp"
-                android:paddingBottom="14dp"
+                android:minHeight="64dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
                 android:layout_marginEnd="6dp"
                 android:backgroundTint="#00E676"
-                android:text="VOO LOCAL"
+                android:text="VOO LOCAL&#10;(MARCAR POUSO)"
                 android:textColor="#000000"
-                android:textSize="15sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <Button
@@ -193,14 +193,14 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:minHeight="62dp"
-                android:paddingTop="14dp"
-                android:paddingBottom="14dp"
+                android:minHeight="64dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="12dp"
                 android:layout_marginStart="6dp"
                 android:backgroundTint="#FF5252"
-                android:text="VOO XC"
+                android:text="VOO XC&#10;(MARCAR GOAL)"
                 android:textColor="#FFFFFF"
-                android:textSize="15sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -255,8 +255,9 @@
             android:textSize="13sp"
             android:textStyle="bold" />
 
-        <!-- Bottom Calibration & Diary Log Card -->
+        <!-- Bottom Calibration & Learning Log Card -->
         <LinearLayout
+            android:id="@+id/cardDiaryFooter"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="#121820"
@@ -267,7 +268,7 @@
                 android:id="@+id/tvDiaryFooterTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Perfil Calibrado (8.8:1):"
+                android:text="Perfil Calibrado (8.8:1) • Aprendizado:"
                 android:textColor="#00E676"
                 android:textSize="14sp"
                 android:textStyle="bold" />

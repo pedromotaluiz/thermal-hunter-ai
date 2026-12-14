@@ -28,10 +28,21 @@ object GeoUtils {
         return abs(d - 180.0)
     }
 
-    fun signedAngleDiff(target: Double, current: Double): Double {
-        var d = (target - current + 180.0) % 360.0
-        if (d < 0) d += 360.0
-        return d - 180.0
+    fun requiredGlideRatio(distanceMeters: Double, currentAltMeters: Double, floorAltMeters: Int): Double? {
+        val usableHeight = currentAltMeters - floorAltMeters
+        if (usableHeight <= 15.0) return null
+        return distanceMeters / usableHeight
+    }
+
+    fun estimatedArrivalAltMeters(distanceMeters: Double, currentAltMeters: Double, wingGlide: Double): Double {
+        if (wingGlide <= 0.5) return 0.0
+        return currentAltMeters - (distanceMeters / wingGlide)
+    }
+
+    fun cardinalDirection(deg: Double): String {
+        val dirs = arrayOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
+        val idx = (((deg + 22.5) % 360.0) / 45.0).toInt()
+        return dirs[idx.coerceIn(0, 7)]
     }
 
     fun defaultGlideForClass(wingClass: String): Double {

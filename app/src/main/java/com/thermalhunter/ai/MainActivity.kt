@@ -71,8 +71,9 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btnCadastro).setOnClickListener { showPilotProfileDialog() }
         findViewById<Button>(R.id.btnModoBlindado).setOnClickListener { openDndSettings() }
         findViewById<Button>(R.id.btnWeatherBriefing).setOnClickListener { fetchWeatherAndBriefing() }
-        findViewById<Button>(R.id.btnVooLocal).setOnClickListener { launchFlightHud("LOCAL") }
-        findViewById<Button>(R.id.btnVooXc).setOnClickListener { launchFlightHud("XC") }
+
+        findViewById<Button>(R.id.btnVooLocal).setOnClickListener { openMapTargetPicker("LOCAL") }
+        findViewById<Button>(R.id.btnVooXc).setOnClickListener { openMapTargetPicker("XC") }
 
         findViewById<Button>(R.id.btnImportRegionalJson).setOnClickListener {
             pickRegionalJsonLauncher.launch(arrayOf("application/json", "*/*"))
@@ -84,6 +85,10 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<Button>(R.id.btnExportDiary).setOnClickListener {
             exportDiaryNow()
+        }
+
+        findViewById<LinearLayout>(R.id.cardDiaryFooter).setOnClickListener {
+            showStudiedFlightsHistoryDialog()
         }
 
         requestEssentialPermissions()
@@ -111,11 +116,29 @@ class MainActivity : AppCompatActivity() {
             tvWeatherOutput.text = buildWeatherText(cachedWeather)
         }
 
-        tvDiaryFooterTitle.text = "Perfil Calibrado (${p.calibratedGlide}:1) • Diário (${spots.size} gatilhos):"
-        val topSpotText = spots.firstOrNull()?.let {
-            "\nTop térmica: ${it.id} (${it.occurrences}x • média +${it.avgClimbMs} m/s • vento ${it.predominantWindDeg.toInt()}°)"
+        tvDiaryFooterTitle.text = "Perfil (${p.calibratedGlide}:1) • Aprendizado (${flights.size} registros):"
+        val lastFlightText = flights.lastOrNull()?.let {
+            "\nÚltimo estudado: ${it.source} (${it.distanceKm} km • ${it.thermalsDetected} térmicas) [Toque para ver lista]"
         } ?: ""
-        tvDiaryFooterBody.text = "${p.calibrationNote}$topSpotText"
+        tvDiaryFooterBody.text = "${p.calibrationNote}$lastFlightText"
+    }
+
+    private fun showStudiedFlightsHistoryDialog() {
+        val flights = repo.getFlightRecords()
+        if (flights.isEmpty()) {
+            Toast.makeText(this, "Nenhum voo estudado ainda. Encerre um voo ou importe um .IGC.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val sb = StringBuilder()
+        for (f in flights.asReversed().take(15)) {
+            val glideStr = f.observedGlide?.let { " | Planeio ${it}:1" } ?: ""
+            sb.append("• ${f.date} — ${f.source}\n  Dist: ${f.distanceKm} km | Máx: ${f.maxAltM}m | Térmicas: ${f.thermalsDetected}$glideStr\n\n")
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Diário de Voos Estudados (${flights.size})")
+            .setMessage(sb.toString().trim())
+            .setPositiveButton("FECHAR", null)
+            .show()
     }
 
     private fun showPilotProfileDialog() {
@@ -361,13 +384,13 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
-    private fun launchFlightHud(mode: String) {
+    private fun openMapTargetPicker(mode: String) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
             Toast.makeText(this, "Libere a permissão de Localização primeiro.", Toast.LENGTH_LONG).show()
             requestEssentialPermissions()
             return
         }
-        val i = Intent(this, HudActivity::class.java).apply {
+        val i = Intent(this, MapTargetActivity::class.java).apply {
             putExtra("flightMode", mode)
             putExtra("shadowMode", switchShadowMode.isChecked)
         }

@@ -28,6 +28,7 @@ class FlightForegroundService : Service(), LocationListener, SensorEventListener
         const val ACTION_START = "com.thermalhunter.ai.START_FLIGHT"
         const val ACTION_STOP = "com.thermalhunter.ai.STOP_FLIGHT"
         const val BROADCAST_TELEMETRY = "com.thermalhunter.ai.TELEMETRY"
+        const val BROADCAST_FLIGHT_SAVED = "com.thermalhunter.ai.FLIGHT_SAVED"
 
         @Volatile
         var isRunning = false
@@ -44,6 +45,8 @@ class FlightForegroundService : Service(), LocationListener, SensorEventListener
     private var currentVarioMs: Double = 0.0
 
     private val igcLines = mutableListOf<String>()
+    private var trackPointsCount = 0
+    private var lastKnownLoc: Location? = null
     private var flightMode = "XC"
     private var shadowMode = true
 
@@ -88,14 +91,15 @@ class FlightForegroundService : Service(), LocationListener, SensorEventListener
         }.format(Date())
 
         igcLines.clear()
-        igcLines.add("AXTH120 ThermalHunterAI v1.2")
+        trackPointsCount = 0
+        igcLines.add("AXTH140 ThermalHunterAI v1.4")
         igcLines.add("HFDTE$utcDate")
         igcLines.add("HFPLTPILOTINCHARGE:${profile.name}")
         igcLines.add("HFGTYGLIDERTYPE:${profile.wingBrand} ${profile.wingModel}")
 
         val notif = NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("Thermal Hunter AI • Voo $flightMode Ativo")
-            .setContentText("Gravando .IGC e monitorando térmicas em tempo real")
+            .setContentText("Gravando rastreio .IGC e monitorando térmicas e planeio")
             .setSmallIcon(android.R.drawable.ic_menu_compass)
             .setOngoing(true)
             .build()
@@ -107,11 +111,24 @@ class FlightForegroundService : Service(), LocationListener, SensorEventListener
         }
 
         try {
+            // Registra imediatamente a última posição conhecida como ponto inicial do rastreio
+            val initialLoc = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+                ?: locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+            if (initialLoc != null) {
+                lastKnownLoc = initialLoc
+                appendIgcBRecord(
+                    initialLoc.latitude,
+                    initialLoc.longitude,
+                    lastBaroAltM?.toInt() ?: initialLoc.altitude.toInt(),
+                    initialLoc.altitude.toInt()
+                )
+            }
+
             if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
                 locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, this)
             }
             if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-                locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 3000L, 5f, this)
+                locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 2500L, 3f, this)
             }
         } catch (_: Exception) {
         }
@@ -140,6 +157,7 @@ class FlightForegroundService : Service(), LocationListener, SensorEventListener
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
     override fun onLocationChanged(loc: Location) {
+        lastKnownLoc = loc
         val altM = lastBaroAltM ?: loc.altitude
         if (lastBaroAltM == null) {
             val now = System.currentTimeMillis()
@@ -162,6 +180,7 @@ class FlightForegroundService : Service(), LocationListener, SensorEventListener
             putExtra("varioMs", currentVarioMs)
             putExtra("speedKmh", loc.speed * 3.6)
             putExtra("bearing", loc.bearing)
+            putExtra("pointsCount", trackPointsCount)
         }
         sendBroadcast(b)
     }
@@ -186,6 +205,7 @@ class FlightForegroundService : Service(), LocationListener, SensorEventListener
         val bAlt = baroAlt.coerceIn(0, 99999)
         val gAlt = gpsAlt.coerceIn(0, 99999)
         igcLines.add(String.format(Locale.US, "B%s%s%sA%05d%05d", utcTime, latStr, lonStr, bAlt, gAlt))
+        trackPointsCount++
     }
 
     private fun stopFlightAndSaveIgc() {
@@ -200,29 +220,55 @@ class FlightForegroundService : Service(), LocationListener, SensorEventListener
         } catch (_: Exception) {
         }
 
-        if (igcLines.size > 15) {
-            val content = igcLines.joinToString("\n") + "\n"
-            val stamp = SimpleDateFormat("yyyy-MM-dd_HHmm", Locale.US).format(Date())
-            val fileName = "ThermalHunter_${flightMode}_$stamp.igc"
-            try {
-                DiaryRepository(this).importIgcTracklog(content, fileName)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    val values = ContentValues().apply {
-                        put(MediaStore.Downloads.DISPLAY_NAME, fileName)
-                        put(MediaStore.Downloads.MIME_TYPE, "application/octet-stream")
-                        put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
-                    }
-                    contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)?.let { uri ->
-                        contentResolver.openOutputStream(uri)?.use { it.write(content.toByteArray(Charsets.UTF_8)) }
-                    }
-                } else {
-                    @Suppress("DEPRECATION")
-                    val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-                    File(dir, fileName).writeText(content, Charsets.UTF_8)
-                }
-            } catch (_: Exception) {
+        // Garante ao menos 3 pontos B se o piloto encerrou logo após testar no solo
+        lastKnownLoc?.let { loc ->
+            while (trackPointsCount < 3) {
+                appendIgcBRecord(loc.latitude, loc.longitude, lastBaroAltM?.toInt() ?: loc.altitude.toInt(), loc.altitude.toInt())
             }
         }
+
+        val stamp = SimpleDateFormat("yyyy-MM-dd_HHmmss", Locale.US).format(Date())
+        val fileName = "ThermalHunter_${flightMode}_$stamp.igc"
+        val content = igcLines.joinToString("\n") + "\n"
+
+        var savedRecord: FlightRecord? = null
+        var downloadLocation = "Downloads/$fileName"
+
+        try {
+            val repo = DiaryRepository(this)
+            savedRecord = repo.importIgcTracklog(content, fileName)
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, fileName)
+                    put(MediaStore.Downloads.MIME_TYPE, "application/octet-stream")
+                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                }
+                contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)?.let { uri ->
+                    contentResolver.openOutputStream(uri)?.use { it.write(content.toByteArray(Charsets.UTF_8)) }
+                }
+            } else {
+                @Suppress("DEPRECATION")
+                val dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                if (!dir.exists()) dir.mkdirs()
+                val f = File(dir, fileName)
+                f.writeText(content, Charsets.UTF_8)
+                downloadLocation = f.absolutePath
+            }
+        } catch (_: Exception) {
+        }
+
+        val doneIntent = Intent(BROADCAST_FLIGHT_SAVED).apply {
+            setPackage(packageName)
+            putExtra("fileName", fileName)
+            putExtra("downloadLocation", downloadLocation)
+            putExtra("pointsCount", trackPointsCount)
+            putExtra("distanceKm", savedRecord?.distanceKm ?: 0.0)
+            putExtra("maxAltM", savedRecord?.maxAltM ?: 0)
+            putExtra("thermalsDetected", savedRecord?.thermalsDetected ?: 0)
+            putExtra("observedGlide", savedRecord?.observedGlide ?: -1.0)
+        }
+        sendBroadcast(doneIntent)
     }
 
     private fun createNotificationChannel() {

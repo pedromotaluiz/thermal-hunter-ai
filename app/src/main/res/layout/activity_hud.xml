@@ -9,42 +9,78 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Top Tactical Banner -->
+    <WebView
+        android:id="@+id/hudMapWebView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <!-- Top Tactical & Glide Banner -->
     <LinearLayout
         android:id="@+id/topHudBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentTop="true"
-        android:background="#CC0A0F14"
+        android:background="#D90A0F14"
         android:orientation="vertical"
         android:padding="12dp">
 
-        <TextView
-            android:id="@+id/tvHudModeBadge"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="VOO XC • MODO SOMBRA ATIVO • GRAVANDO .IGC"
-            android:textColor="#00E676"
-            android:textSize="12sp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/tvHudModeBadge"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="VOO XC • GRAVANDO RASTREIO .IGC"
+                android:textColor="#00E676"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnToggleHudView"
+                android:layout_width="wrap_content"
+                android:layout_height="38dp"
+                android:backgroundTint="#1E2733"
+                android:text="VER MAPA"
+                android:textColor="#FFFFFF"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvHudGlideStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="POUSO / GOAL: -- km | Planeio nec.: --:1"
+            android:textColor="#29B6F6"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvHudTacticalAdvice"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="3dp"
             android:text="AGUARDANDO FIX GPS E BARÔMETRO..."
             android:textColor="#FFFFFF"
-            android:textSize="15sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Bottom Telemetry & Finish Button -->
+    <!-- Bottom Telemetry & Finish Flight Button -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
-        android:background="#CC0A0F14"
+        android:background="#D90A0F14"
         android:orientation="vertical"
         android:padding="12dp">
 
@@ -92,9 +128,9 @@
             android:id="@+id/btnFinishFlight"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="54dp"
+            android:minHeight="56dp"
             android:backgroundTint="#D50000"
-            android:text="FINALIZAR VOO E SALVAR .IGC"
+            android:text="ENCERRAR VOO E SALVAR NO APRENDIZADO"
             android:textColor="#FFFFFF"
             android:textSize="14sp"
             android:textStyle="bold" />
