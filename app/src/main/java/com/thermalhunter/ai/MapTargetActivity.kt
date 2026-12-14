@@ -387,12 +387,10 @@ class MapTargetActivity : AppCompatActivity() {
     var zoom = (mode === 'XC') ? 10 : 14;
     map = L.map('map', { zoomControl: true }).setView([lat, lon], zoom);
 
-    // Google Maps Satélite Híbrido (Imagens de Satélite Google + Nomes de Ruas/Cidades)
     googleHybridLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
       maxZoom: 20
     }).addTo(map);
 
-    // Google Maps Mapa Padrão (Ruas e Estradas Google)
     googleRoadLayer = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
       maxZoom: 20
     });

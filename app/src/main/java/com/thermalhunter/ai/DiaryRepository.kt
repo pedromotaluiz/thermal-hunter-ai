@@ -344,10 +344,6 @@ class DiaryRepository(private val context: Context) {
         )
     }
 
-    /**
-     * Analisa um rastreio .IGC (gravado pelo próprio app ao encerrar o voo ou importado),
-     * extrai térmicas e planeio, atualiza a Base de Conhecimento e registra no Aprendizado.
-     */
     @Synchronized
     fun importIgcTracklog(igcContent: String, fileName: String): FlightRecord? {
         data class TrackPt(val tSec: Int, val hourUtc: Int, val lat: Double, val lon: Double, val alt: Int)
@@ -384,7 +380,6 @@ class DiaryRepository(private val context: Context) {
             }
         }
 
-        // Aceita até rastreios curtos de teste (>= 3 pontos GPS) para nunca perder um voo encerrado
         if (points.size < 3) return null
 
         val extractedSpots = mutableListOf<ThermalSpot>()

@@ -111,7 +111,6 @@ class FlightForegroundService : Service(), LocationListener, SensorEventListener
         }
 
         try {
-            // Registra imediatamente a última posição conhecida como ponto inicial do rastreio
             val initialLoc = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
                 ?: locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
             if (initialLoc != null) {
@@ -220,7 +219,6 @@ class FlightForegroundService : Service(), LocationListener, SensorEventListener
         } catch (_: Exception) {
         }
 
-        // Garante ao menos 3 pontos B se o piloto encerrou logo após testar no solo
         lastKnownLoc?.let { loc ->
             while (trackPointsCount < 3) {
                 appendIgcBRecord(loc.latitude, loc.longitude, lastBaroAltM?.toInt() ?: loc.altitude.toInt(), loc.altitude.toInt())
