@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#000000"
+    android:padding="18dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="THERMAL HUNTER AI"
+            android:textColor="#00E676"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Copiloto Offline de Voo Livre • Kotlin Nativo v1.1"
+            android:textColor="#9AA4B2"
+            android:textSize="13sp"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:id="@+id/txtProfileStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#151921"
+            android:padding="12dp"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnEditProfile"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:backgroundTint="#1E2530"
+                android:text="Cadastro / Vela"
+                android:textColor="#FFFFFF" />
+
+            <Button
+                android:id="@+id/btnGrantDnd"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:backgroundTint="#1E2530"
+                android:text="Modo Blindado"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnFetchWeather"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:backgroundTint="#223042"
+            android:text="Atualizar Meteorologia + Briefing Gemini"
+            android:textColor="#FFFFFF" />
+
+        <TextView
+            android:id="@+id/txtWeatherStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#151921"
+            android:padding="10dp"
+            android:text="Toque acima para baixar vento, orvalho e teto estimado."
+            android:textColor="#CBD5E1"
+            android:textSize="13sp" />
+
+        <Switch
+            android:id="@+id/switchShadowMode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:checked="true"
+            android:text="Modo Sombra (testar em silêncio — mostra só alertas urgentes)"
+            android:textColor="#FFB300"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnVooLocal"
+                android:layout_width="0dp"
+                android:layout_height="68dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:backgroundTint="#00C853"
+                android:text="VOO LOCAL"
+                android:textColor="#000000"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnVooXc"
+                android:layout_width="0dp"
+                android:layout_height="68dp"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:backgroundTint="#FF3B30"
+                android:text="VOO XC"
+                android:textColor="#FFFFFF"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnModoAprendizado"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="#2A2438"
+            android:text="🧠 MODO APRENDIZADO (IMPORTAR .IGC)"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/txtAiOutput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="#12161E"
+            android:padding="12dp"
+            android:text="Painel do Gemini (Pré-Voo e Auditoria Pós-Voo aparecerão aqui)."
+            android:textColor="#E2E8F0"
+            android:textSize="13sp" />
+
+    </LinearLayout>
+</ScrollView>
